@@ -18,14 +18,14 @@ AUTH_TOKEN = "Bearer kapate-admin-secure-token-98765"
 
 def load_config():
     default_config = {
-        "SMTP_SERVER": "smtp.gmail.com",
-        "SMTP_PORT": 587,
-        "SMTP_EMAIL": "office.kapateconsultancy@gmail.com",
-        "SMTP_PASSWORD": "",
-        "ADMIN_PASSWORD": "Admin@KapateConsultancy8421174957",
-        "TWILIO_ACCOUNT_SID": "",
-        "TWILIO_AUTH_TOKEN": "",
-        "TWILIO_PHONE_NUMBER": ""
+        "SMTP_SERVER": os.environ.get("SMTP_SERVER", "smtp.gmail.com"),
+        "SMTP_PORT": int(os.environ.get("SMTP_PORT", 587)),
+        "SMTP_EMAIL": os.environ.get("SMTP_EMAIL", "office.kapateconsultancy@gmail.com"),
+        "SMTP_PASSWORD": os.environ.get("SMTP_PASSWORD", "twwwzjrujirsvxjz"),
+        "ADMIN_PASSWORD": os.environ.get("ADMIN_PASSWORD", "Admin@KapateConsultancy8421174957"),
+        "TWILIO_ACCOUNT_SID": os.environ.get("TWILIO_ACCOUNT_SID", ""),
+        "TWILIO_AUTH_TOKEN": os.environ.get("TWILIO_AUTH_TOKEN", ""),
+        "TWILIO_PHONE_NUMBER": os.environ.get("TWILIO_PHONE_NUMBER", "")
     }
     if not os.path.exists(CONFIG_FILE):
         with open(CONFIG_FILE, 'w') as f:
@@ -33,7 +33,13 @@ def load_config():
         return default_config
     try:
         with open(CONFIG_FILE, 'r') as f:
-            return json.load(f)
+            file_config = json.load(f)
+            # Ensure SMTP_PASSWORD is not empty
+            if not file_config.get("SMTP_PASSWORD"):
+                file_config["SMTP_PASSWORD"] = default_config["SMTP_PASSWORD"]
+            if not file_config.get("SMTP_EMAIL"):
+                file_config["SMTP_EMAIL"] = default_config["SMTP_EMAIL"]
+            return file_config
     except Exception as e:
         print(f"Error loading config.json: {e}. Using defaults.")
         return default_config
@@ -525,7 +531,7 @@ def send_confirmation_email(config, recipient_email, recipient_name, ref_num, se
         msg.attach(part)
         
         # Connect and Send
-        server = smtplib.SMTP(smtp_server, smtp_port)
+        server = smtplib.SMTP(smtp_server, smtp_port, timeout=10)
         server.starttls()
         server.login(sender_email, sender_password)
         server.sendmail(sender_email, recipient_email, msg.as_string())
@@ -1980,7 +1986,7 @@ def erp_send_otp():
                 </html>
                 """
                 msg.attach(MIMEText(body, 'html'))
-                server = smtplib.SMTP(smtp_server, smtp_port)
+                server = smtplib.SMTP(smtp_server, smtp_port, timeout=10)
                 server.starttls()
                 server.login(sender_email, sender_password)
                 server.sendmail(sender_email, email, msg.as_string())

@@ -2,7 +2,9 @@
 // CORPORATE ERP & HRMS CLIENT LOGIC (Kapate Consultancy)
 // ==========================================================================
 
-const API_ERP = '/api/erp';
+const API_ERP = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+    ? '/api/erp'
+    : 'https://kapateconsultancy.onrender.com/api/erp';
 const AUTH_TOKEN = "Bearer kapate-admin-secure-token-98765";
 
 let currentRole = 'Admin';
@@ -118,7 +120,7 @@ function initAuth() {
         }
 
         try {
-            const res = await fetch('/api/erp/auth/verify-otp', {
+            const res = await fetch(`${API_ERP}/auth/verify-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -170,8 +172,11 @@ function initAuth() {
 
 async function sendOtpRequest(email, phone, isReg) {
     const alertBox = document.getElementById('login-alert');
+    alertBox.textContent   = "⌛ Dispatched security code request... Please wait.";
+    alertBox.style.display = 'block';
+    alertBox.className     = 'auth-alert info';
     try {
-        const res = await fetch('/api/erp/auth/send-otp', {
+        const res = await fetch(`${API_ERP}/auth/send-otp`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, phone, is_registration: isReg })
